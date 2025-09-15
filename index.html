@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra Relacional e Teoria dos Conjuntos em Bancos de Dados</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .table-container {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .code-block {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <div class="container mx-auto p-4 md:p-8">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-cyan-400 mb-2">Bloco 3: Operações Relacionais e Conjuntos</h1>
+            <p class="text-lg text-gray-400">Uma demonstração interativa da Álgebra Relacional aplicada a Bancos de Dados.</p>
+        </header>
+
+        <div class="mb-12 p-6 bg-gray-800 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-bold mb-4 text-cyan-400">Tabelas de Exemplo</h2>
+            <p class="mb-6 text-gray-400">Para os exemplos, usaremos duas tabelas: <code class="bg-gray-700 px-2 py-1 rounded">Alunos</code> e <code class="bg-gray-700 px-2 py-1 rounded">Cursos</code>. Pense nelas como dois conjuntos de dados.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-3">Tabela: Alunos</h3>
+                    <div id="table-alunos" class="table-container border border-gray-700 rounded-lg"></div>
+                </div>
+                <div>
+                    <h3 class="text-xl font-semibold mb-3">Tabela: Cursos</h3>
+                    <div id="table-cursos" class="table-container border border-gray-700 rounded-lg"></div>
+                </div>
+            </div>
+        </div>
+        
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Operação de Seleção (σ) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-2"><span class="text-cyan-400 text-3xl">σ</span> Seleção</h3>
+                <p class="text-gray-400 mb-4">Filtra as tuplas (linhas) de uma relação que satisfazem um predicado (condição). Corresponde à cláusula <code class="bg-gray-700 px-2 py-1 rounded">WHERE</code> em SQL.</p>
+                <div class="code-block mb-4">SELECT * FROM Alunos WHERE curso_id = 1;</div>
+                <button id="btn-selecao" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Executar Exemplo</button>
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">Resultado:</h4>
+                    <div id="result-selecao" class="table-container border border-gray-700 rounded-lg min-h-[100px]"></div>
+                </div>
+            </div>
+
+            <!-- Operação de Projeção (π) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-2"><span class="text-cyan-400 text-3xl">π</span> Projeção</h3>
+                <p class="text-gray-400 mb-4">Seleciona um subconjunto de atributos (colunas) de uma relação, eliminando duplicatas. Corresponde à cláusula <code class="bg-gray-700 px-2 py-1 rounded">SELECT</code> em SQL.</p>
+                <div class="code-block mb-4">SELECT nome, email FROM Alunos;</div>
+                <button id="btn-projecao" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Executar Exemplo</button>
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">Resultado:</h4>
+                    <div id="result-projecao" class="table-container border border-gray-700 rounded-lg min-h-[100px]"></div>
+                </div>
+            </div>
+
+            <!-- Operação de União (∪) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-2"><span class="text-cyan-400 text-3xl">∪</span> União</h3>
+                <p class="text-gray-400 mb-4">Combina as tuplas de duas relações compatíveis (mesmas colunas), eliminando duplicatas. Corresponde ao operador <code class="bg-gray-700 px-2 py-1 rounded">UNION</code> em SQL.</p>
+                <div class="code-block mb-4">-- (Alunos de ADS) UNION (Alunos de SI)
+SELECT * FROM Alunos WHERE curso_id = 1
+UNION
+SELECT * FROM Alunos WHERE curso_id = 2;</div>
+                <button id="btn-uniao" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Executar Exemplo</button>
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">Resultado:</h4>
+                    <div id="result-uniao" class="table-container border border-gray-700 rounded-lg min-h-[100px]"></div>
+                </div>
+            </div>
+
+            <!-- Operação de Diferença (-) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-2"><span class="text-cyan-400 text-3xl">−</span> Diferença</h3>
+                <p class="text-gray-400 mb-4">Retorna as tuplas que estão na primeira relação mas não na segunda. Em SQL, é simulado com <code class="bg-gray-700 px-2 py-1 rounded">LEFT JOIN ... IS NULL</code> ou <code class="bg-gray-700 px-2 py-1 rounded">NOT IN</code>.</p>
+                <div class="code-block mb-4">-- (Todos Alunos) - (Alunos de ADS)
+SELECT * FROM Alunos
+EXCEPT -- (ou MINUS em Oracle)
+SELECT * FROM Alunos WHERE curso_id = 1;</div>
+                <button id="btn-diferenca" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Executar Exemplo</button>
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">Resultado:</h4>
+                    <div id="result-diferenca" class="table-container border border-gray-700 rounded-lg min-h-[100px]"></div>
+                </div>
+            </div>
+            
+            <!-- Operação de Produto Cartesiano (×) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-2"><span class="text-cyan-400 text-3xl">×</span> Produto Cartesiano</h3>
+                <p class="text-gray-400 mb-4">Combina cada tupla de uma relação com cada tupla de outra. Geralmente evitado, pois gera muitas linhas. Base para a Junção. Corresponde a um <code class="bg-gray-700 px-2 py-1 rounded">CROSS JOIN</code> ou <code class="bg-gray-700 px-2 py-1 rounded">FROM T1, T2</code>.</p>
+                <div class="code-block mb-4">SELECT * FROM Alunos, Cursos;</div>
+                <button id="btn-cartesiano" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Executar Exemplo</button>
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">Resultado (primeiras 10 linhas):</h4>
+                    <div id="result-cartesiano" class="table-container border border-gray-700 rounded-lg min-h-[100px]"></div>
+                </div>
+            </div>
+
+            <!-- Operação de Junção (⨝) -->
+            <div class="bg-gray-800 p-6 rounded-xl shadow-lg">
+                <h3 class="text-2xl font-bold mb-2"><span class="text-cyan-400 text-3xl">⨝</span> Junção Natural</h3>
+                <p class="text-gray-400 mb-4">É um Produto Cartesiano seguido de uma Seleção. Combina tuplas de duas relações com base em uma condição de igualdade entre atributos comuns. Corresponde ao <code class="bg-gray-700 px-2 py-1 rounded">INNER JOIN</code>.</p>
+                <div class="code-block mb-4">SELECT A.nome, C.nome_curso 
+FROM Alunos A
+INNER JOIN Cursos C ON A.curso_id = C.id;</div>
+                <button id="btn-juncao" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-4 rounded-lg transition duration-300">Executar Exemplo</button>
+                <div class="mt-4">
+                    <h4 class="font-semibold mb-2">Resultado:</h4>
+                    <div id="result-juncao" class="table-container border border-gray-700 rounded-lg min-h-[100px]"></div>
+                </div>
+            </div>
+            
+        </main>
+
+        <footer class="text-center mt-12 text-gray-500">
+            <p>Desenvolvido para a disciplina de Matemática Discreta.</p>
+        </footer>
+    </div>
+
+    <script>
+        // --- DADOS DE EXEMPLO (NOSSOS CONJUNTOS) ---
+        const alunos = [
+            { id: 1, nome: 'Ana Silva', email: 'ana@email.com', curso_id: 1 },
+            { id: 2, nome: 'Bruno Costa', email: 'bruno@email.com', curso_id: 2 },
+            { id: 3, nome: 'Carla Dias', email: 'carla@email.com', curso_id: 1 },
+            { id: 4, nome: 'Daniel Faria', email: 'daniel@email.com', curso_id: 3 },
+            { id: 5, nome: 'Eduarda Lima', email: 'eduarda@email.com', curso_id: 2 },
+            { id: 6, nome: 'Fábio Melo', email: 'fabio@email.com', curso_id: null },
+        ];
+
+        const cursos = [
+            { id: 1, nome_curso: 'Análise de Sistemas', duracao: 6 },
+            { id: 2, nome_curso: 'Sistemas de Informação', duracao: 8 },
+            { id: 3, nome_curso: 'Engenharia de Software', duracao: 10 },
+            { id: 4, nome_curso: 'Ciência da Computação', duracao: 8 },
+        ];
+        
+        // --- FUNÇÃO AUXILIAR PARA RENDERIZAR TABELAS ---
+        function renderTable(data, elementId) {
+            const container = document.getElementById(elementId);
+            if (!data || data.length === 0) {
+                container.innerHTML = '<p class="p-4 text-gray-500">Nenhum resultado.</p>';
+                return;
+            }
+
+            const headers = Object.keys(data[0]);
+            let tableHTML = '<table class="w-full text-sm text-left text-gray-400">';
+            tableHTML += '<thead class="text-xs text-gray-300 uppercase bg-gray-700">';
+            tableHTML += '<tr>';
+            headers.forEach(header => {
+                tableHTML += `<th scope="col" class="px-6 py-3">${header.replace('_', ' ')}</th>`;
+            });
+            tableHTML += '</tr></thead><tbody>';
+
+            data.forEach(row => {
+                tableHTML += '<tr class="bg-gray-800 border-b border-gray-700 hover:bg-gray-600">';
+                headers.forEach(header => {
+                    tableHTML += `<td class="px-6 py-4">${row[header] === null ? 'N/A' : row[header]}</td>`;
+                });
+                tableHTML += '</tr>';
+            });
+
+            tableHTML += '</tbody></table>';
+            container.innerHTML = tableHTML;
+        }
+
+        // --- LÓGICA DAS OPERAÇÕES ---
+
+        // 1. Seleção (σ)
+        document.getElementById('btn-selecao').addEventListener('click', () => {
+            const resultado = alunos.filter(aluno => aluno.curso_id === 1);
+            renderTable(resultado, 'result-selecao');
+        });
+
+        // 2. Projeção (π)
+        document.getElementById('btn-projecao').addEventListener('click', () => {
+            const resultado = alunos.map(aluno => ({ nome: aluno.nome, email: aluno.email }));
+            renderTable(resultado, 'result-projecao');
+        });
+
+        // 3. União (∪)
+        document.getElementById('btn-uniao').addEventListener('click', () => {
+            const alunosADS = alunos.filter(aluno => aluno.curso_id === 1);
+            const alunosSI = alunos.filter(aluno => aluno.curso_id === 2);
+            const resultado = [...alunosADS, ...alunosSI];
+            // Em uma união real, duplicatas seriam removidas, mas aqui os conjuntos são disjuntos.
+            renderTable(resultado, 'result-uniao');
+        });
+
+        // 4. Diferença (-)
+        document.getElementById('btn-diferenca').addEventListener('click', () => {
+            const alunosADS_ids = alunos.filter(aluno => aluno.curso_id === 1).map(a => a.id);
+            const resultado = alunos.filter(aluno => !alunosADS_ids.includes(aluno.id));
+            renderTable(resultado, 'result-diferenca');
+        });
+
+        // 5. Produto Cartesiano (×)
+        document.getElementById('btn-cartesiano').addEventListener('click', () => {
+            const resultado = [];
+            alunos.forEach(aluno => {
+                cursos.forEach(curso => {
+                    resultado.push({ 
+                        aluno_id: aluno.id, 
+                        aluno_nome: aluno.nome, 
+                        curso_id: curso.id,
+                        curso_nome: curso.nome_curso
+                    });
+                });
+            });
+            // Limita a exibição para não sobrecarregar a página
+            renderTable(resultado.slice(0, 10), 'result-cartesiano');
+        });
+        
+        // 6. Junção (⨝)
+        document.getElementById('btn-juncao').addEventListener('click', () => {
+            const resultado = [];
+            alunos.forEach(aluno => {
+                // Encontra o curso correspondente ao aluno
+                const curso = cursos.find(c => c.id === aluno.curso_id);
+                // Se o aluno tem um curso (não é nulo), adiciona ao resultado
+                if (curso) {
+                    resultado.push({
+                        aluno_nome: aluno.nome,
+                        curso_nome: curso.nome_curso,
+                    });
+                }
+            });
+            renderTable(resultado, 'result-juncao');
+        });
+
+
+        // --- RENDERIZA AS TABELAS INICIAIS ---
+        window.onload = () => {
+            renderTable(alunos, 'table-alunos');
+            renderTable(cursos, 'table-cursos');
+        };
+    </script>
+</body>
+</html>
